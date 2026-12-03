@@ -19,12 +19,10 @@ namespace SwitchboardPlugLocale {
         private static Gee.ArrayList<string> installed_languages;
         private static Gee.ArrayList<string> installed_locales;
         private static Gee.HashMap<string, string> default_regions;
-        private static Gee.ArrayList<string> blocklist_packages;
 
         public static void init () {
             installed_locales = new Gee.ArrayList<string> ();
             default_regions = new Gee.HashMap<string, string> ();
-            blocklist_packages = new Gee.ArrayList<string> ();
         }
 
         public static Gee.ArrayList<string>? get_installed_languages () {
@@ -37,87 +35,14 @@ namespace SwitchboardPlugLocale {
             return installed_languages;
         }
 
-        public static async string [] get_missing_languages () {
-            if (blocklist_packages.size == 0) {
-                blocklist_packages = yield get_blocklist_packages ();
-            }
-
-            Pid pid;
-            int input;
-            int output;
-            int error;
-
-            string[] missing = {};
-            string[] missing_aux = {};
-            try {
-                string res = "";
-
-                Process.spawn_async_with_pipes (null,
-                    {"check-language-support", null},
-                    Environ.get (),
-                    SpawnFlags.SEARCH_PATH,
-                    null,
-                    out pid,
-                    out input,
-                    out output,
-                    out error);
-                UnixInputStream read_stream = new UnixInputStream (output, true);
-                DataInputStream out_channel = new DataInputStream (read_stream);
-                string line = null;
-                while ((line = yield out_channel.read_line_async (Priority.DEFAULT)) != null) {
-                    res += line;
-                }
-
-                missing_aux = res.strip ().split (" ");
-
-                for (var i = 0; i < missing_aux.length; i++) {
-                    if (!blocklist_packages.contains (missing_aux[i])) {
-                        missing += missing_aux[i];
-                    }
-                }
-            } catch (Error e) {
-                warning (e.message);
-            }
-
-            return missing;
-        }
-
-        public static async Gee.ArrayList<string> get_blocklist_packages () {
-            Gee.ArrayList<string> blocklist_items = new Gee.ArrayList<string> ();
-            var file = File.new_for_path (Path.build_path ("/", Constants.PKGDATADIR, "packages_blocklist"));
-
-            try {
-                var dis = new DataInputStream (file.read ());
-                string line = null;
-
-                while ((line = yield dis.read_line_async (Priority.DEFAULT)) != null) {
-                    blocklist_items.add (line);
-                }
-            } catch (Error e) {
-                error (e.message);
-            }
-
-            return blocklist_items;
-        }
-
-        public static string? get_default_for_lang (string lang) {
-            string output;
-            int status;
-            try {
-                Process.spawn_sync (null,
-                    {"/usr/share/language-tools/language2locale", lang , null},
-                    Environ.get (),
-                    SpawnFlags.SEARCH_PATH,
-                    null,
-                    out output,
-                    null,
-                    out status);
-
-                return output[0:5];
-            } catch (Error e) {
-                return null;
-            }
-        }
+        /*
+         * Preferred default locale per language when a language has several installed regions.
+         * Languages not listed here default to the locale whose region matches the language code
+         * (e.g. de_DE, fr_FR), then to the first installed locale for that language.
+         */
+        private const string[] PREFERRED_REGIONS = {
+            "en_US", "pt_BR", "zh_CN", "ar_EG", "bn_BD", "ms_MY", "ur_PK", "sr_RS", "ta_IN", "te_IN"
+        };
 
         public static async Gee.HashMap<string, string>? get_default_regions () {
             if (default_regions.size > 0) {
@@ -126,22 +51,30 @@ namespace SwitchboardPlugLocale {
 
             default_regions = new Gee.HashMap<string, string> ();
 
-            uint8[] data;
-            try {
-                var file = File.new_for_path ("/usr/share/language-tools/main-countries");
-                yield file.load_contents_async (null, out data, null);
-            } catch (Error e) {
-                warning (e.message);
+            var languages = get_installed_languages ();
+            foreach (unowned var preferred in PREFERRED_REGIONS) {
+                var language_code = preferred.split ("_")[0];
+                foreach (var locale in languages) {
+                    if (locale.has_prefix (preferred)) {
+                        default_regions[language_code] = preferred;
+                        break;
+                    }
+                }
             }
 
-            string contents = (string)data;
-            var output_array = contents.split ("\n");
-            foreach (string line in output_array) {
-                if (line != "" && line.index_of ("#") == -1) {
-                    var line_array = line.split ("\t");
-                    if (line_array.length > 1) {
-                        default_regions[line_array[0]] = line_array[1];
-                    }
+            foreach (var locale in languages) {
+                string? language_code;
+                string? country_code;
+                if (!Gnome.Languages.parse_locale (locale, out language_code, out country_code, null, null)) {
+                    continue;
+                }
+
+                if (language_code == null || country_code == null || default_regions.has_key (language_code)) {
+                    continue;
+                }
+
+                if (country_code.down () == language_code) {
+                    default_regions[language_code] = "%s_%s".printf (language_code, country_code);
                 }
             }
 

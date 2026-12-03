@@ -21,12 +21,6 @@ install_data(
     rename: meson.project_name() + '.gschema.xml'
 )
 
-install_data(
-    'languagelist',
-    'packages_blocklist',
-    install_dir: pkgdatadir
-)
-
 css_gresource = gnome.compile_resources(
     'gresource_css',
     'gresource.xml'

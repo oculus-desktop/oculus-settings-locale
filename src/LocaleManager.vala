@@ -115,7 +115,7 @@ namespace SwitchboardPlugLocale {
         }
 
         public string get_user_language () {
-            // AccountsService on Ubuntu seems to strip off the codepage, so we put it back here
+            // AccountsService may strip off the codeset, so we put it back here
             // so that we can match it against the locales installed on the system
             var lang = account_proxy.language;
             if (!lang.contains (".UTF-8")) {
@@ -134,20 +134,19 @@ namespace SwitchboardPlugLocale {
                 warning ("Error setting formats on AccountsService: %s", e.message);
             }
 
-            // Also set the format on the GNOME GSettings key as this is used on
-            // other distros where the Ubuntu-specific `formats_locale` extension isn't
-            // available
+            // Also set the format on the GNOME GSettings key, used when the
+            // AccountsService `formats_locale` extension isn't available
             locale_settings.set_string ("region", language);
         }
 
         public string get_user_format () {
-            // The `formats_locale` property is specific to Ubuntu, so check it exists before
+            // The `formats_locale` property is an AccountsService extension, so check it exists before
             // returning the value
             if (account_proxy.formats_locale != null && account_proxy.formats_locale != "") {
                 return account_proxy.formats_locale;
             }
 
-            // If the Ubuntu-specific setting isn't available, we use the GNOME GSettings key
+            // If the extension isn't available, we use the GNOME GSettings key
             // which controls the user formats on other distros
             var user_format = locale_settings.get_string ("region");
             if (user_format != "") {

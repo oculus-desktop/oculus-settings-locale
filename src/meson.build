@@ -1,11 +1,7 @@
 plug_files = files(
     'Plug.vala',
-    'ProgressDialog.vala',
     'Utils.vala',
     'LocaleManager.vala',
-    'Installer/UbuntuInstaller.vala',
-    'Installer/aptd-client.vala',
-    'Widgets/InstallDialog.vala',
     'Widgets/LanguageListBox.vala',
     'Widgets/LocaleView.vala',
     'Widgets/LocaleSetting.vala',

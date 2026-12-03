@@ -17,7 +17,6 @@
 namespace SwitchboardPlugLocale.Widgets {
     public class LocaleSetting : Switchboard.SettingsPage {
         private Gtk.Button set_button;
-        private Gtk.InfoBar missing_lang_infobar;
         private Gtk.InfoBar restart_infobar;
         private Gtk.DropDown format_dropdown;
         private Gtk.DropDown region_dropdown;
@@ -118,17 +117,6 @@ namespace SwitchboardPlugLocale.Widgets {
             preview_box.append (preview_label);
             preview_box.append (preview);
 
-            var missing_label = new Gtk.Label (_("Language support is not installed completely"));
-
-            missing_lang_infobar = new Gtk.InfoBar () {
-                message_type = WARNING,
-                revealed = false
-            };
-            missing_lang_infobar.add_button (_("Complete Installation"), 0);
-            missing_lang_infobar.add_child (missing_label);
-            missing_lang_infobar.add_css_class (Granite.STYLE_CLASS_FRAME);
-            missing_lang_infobar.add_css_class ("infobar-margin");
-
             restart_infobar = new Gtk.InfoBar () {
                 message_type = WARNING,
                 revealed = false
@@ -138,7 +126,6 @@ namespace SwitchboardPlugLocale.Widgets {
             restart_infobar.add_css_class ("infobar-margin");
 
             var content_box = new Gtk.Box (VERTICAL, 0);
-            content_box.append (missing_lang_infobar);
             content_box.append (restart_infobar);
             content_box.append (region_formats_box);
 
@@ -213,36 +200,6 @@ namespace SwitchboardPlugLocale.Widgets {
             var set_system_button = add_button (_("Set System Language"));
             set_system_button.tooltip_text = _("Set language for login screen, guest account and new user accounts");
 
-            unowned var installer = Installer.UbuntuInstaller.get_default ();
-
-            missing_lang_infobar.response.connect (() => {
-                missing_lang_infobar.revealed = false;
-
-                installer.install_missing_languages.begin ((obj, res) => {
-                    try {
-                        installer.install_missing_languages.end (res);
-                    } catch (Error e) {
-                        missing_lang_infobar.revealed = true;
-
-                        if (e.matches (GLib.DBusError.quark (), GLib.DBusError.ACCESS_DENIED)) {
-                            return;
-                        }
-
-                        var dialog = new Granite.MessageDialog (
-                            _("Couldn't install missing language packs"),
-                            e.message,
-                            new ThemedIcon ("preferences-desktop-locale")
-                        ) {
-                            badge_icon = new ThemedIcon ("dialog-error"),
-                            modal = true,
-                            transient_for = ((Gtk.Application) Application.get_default ()).active_window
-                        };
-                        dialog.present ();
-                        dialog.response.connect (dialog.destroy);
-                    }
-                });
-            });
-
             links_list.row_activated.connect ((row) => {
                 var uri_launcher = new Gtk.UriLauncher (((LinkRow) row).uri);
                 uri_launcher.launch.begin (
@@ -267,11 +224,6 @@ namespace SwitchboardPlugLocale.Widgets {
 
             set_system_button.clicked.connect (on_applied_to_system);
 
-            installer.check_missing_finished.connect (on_check_missing_finished);
-        }
-
-        private void on_check_missing_finished (string[] missing) {
-            missing_lang_infobar.revealed = missing.length > 0;
         }
 
         static construct {
