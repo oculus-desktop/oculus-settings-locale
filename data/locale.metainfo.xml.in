@@ -9,24 +9,24 @@
   <icon type="stock">preferences-desktop-locale</icon>
   <name>Language &amp; Region Settings</name>
   <summary>Manage languages, and configure region and format</summary>
+  <description>
+    <p>Based on upstream work by elementary, Inc.</p>
+  </description>
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/elementary/settings-locale/8.0.2/data/screenshot.png</image>
+      <image>https://raw.githubusercontent.com/oculus-desktop/oculus-settings-locale/HEAD/data/screenshot.png</image>
     </screenshot>
   </screenshots>
 
-  <url type="bugtracker">https://github.com/elementary/settings-locale/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/settings-locale/discussions</url>
-  <url type="homepage">https://elementary.io/</url>
-  <url type="translate">https://l10n.elementary.io/engage/switchboard/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_at_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.0.3" date="2025-11-17" urgency="medium">
@@ -37,8 +37,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-locale/issues/68">Plug takes a few seconds to load on first launch</issue>
-        <issue url="https://github.com/elementary/settings-locale/issues/135">'Opening flap' animation stops in the middle before continuing</issue>
+        <issue>Plug takes a few seconds to load on first launch</issue>
+        <issue>'Opening flap' animation stops in the middle before continuing</issue>
       </issues>
     </release>
 
@@ -63,7 +63,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-locale/issues/221">element does not follow accent color</issue>
+        <issue>element does not follow accent color</issue>
       </issues>
     </release>
     
@@ -78,12 +78,12 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/settings-locale/issues/15">"Chinese" language listed in the list not displayed in Chinese characters</issue>
-        <issue url="https://github.com/elementary/settings-locale/issues/70">Formats dropdown is slow to navigate</issue>
-        <issue url="https://github.com/elementary/settings-locale/issues/81">Setting default temperature units depending on locale</issue>
-        <issue url="https://github.com/elementary/settings-locale/issues/112">Throw an error dialog when an installation of language failed</issue>
-        <issue url="https://github.com/elementary/settings-locale/issues/200">Font missing after uninstalling language</issue>
-        <issue url="https://github.com/elementary/settings-locale/issues/204">Clicking on plug while authentication dialog open results in persistent "Not responding" warning</issue>
+        <issue>"Chinese" language listed in the list not displayed in Chinese characters</issue>
+        <issue>Formats dropdown is slow to navigate</issue>
+        <issue>Setting default temperature units depending on locale</issue>
+        <issue>Throw an error dialog when an installation of language failed</issue>
+        <issue>Font missing after uninstalling language</issue>
+        <issue>Clicking on plug while authentication dialog open results in persistent "Not responding" warning</issue>
       </issues>
     </release>
 
