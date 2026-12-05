@@ -1,8 +1,8 @@
 project(
-    'io.elementary.settings.locale',
+    'com.oculusdesktop.settings.locale',
     'vala', 'c',
     meson_version: '>=0.58.0',
-    version: '8.0.3'
+    version: '27.0'
 )
 
 gnome = import('gnome')
