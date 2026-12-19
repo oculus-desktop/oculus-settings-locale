@@ -234,7 +234,7 @@ namespace SwitchboardPlugLocale.Widgets {
             }
 
             var provider = new Gtk.CssProvider ();
-            provider.load_from_resource ("io/elementary/settings/locale/Plug.css");
+            provider.load_from_resource ("/com/oculusdesktop/settings/locale/Plug.css");
 
             Gtk.StyleContext.add_provider_for_display (
                 Gdk.Display.get_default (), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
