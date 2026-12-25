@@ -30,7 +30,12 @@ namespace SwitchboardPlugLocale.Widgets {
         private static GLib.Settings? temperature_settings = null;
 
         public LocaleSetting () {
-            Object (icon: new ThemedIcon ("preferences-desktop-locale"));
+            Object (
+                icon: new ThemedIcon ("preferences-desktop-locale"),
+                // Replaced by the name of the language once one is selected
+                title: _("Language & Region"),
+                description: _("Choose your language and how dates, numbers and units are written.")
+            );
         }
 
         construct {
