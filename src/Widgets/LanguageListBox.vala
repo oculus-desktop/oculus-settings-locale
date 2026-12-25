@@ -82,19 +82,6 @@ public class SwitchboardPlugLocale.Widgets.LanguageListBox : Gtk.Box {
         }
     }
 
-    public void set_current (string code) {
-        var row = get_first_child ();
-        while (row != null) {
-            if (((LanguageRow)row).code == code) {
-                ((LanguageRow)row).current = true;
-            } else {
-                ((LanguageRow)row).current = false;
-            }
-
-            row = row.get_next_sibling ();
-        }
-    }
-
     private void update_headers (Gtk.ListBoxRow row, Gtk.ListBoxRow? before) {
         if (row == listbox.get_row_at_index (0)) {
             row.set_header (installed_languages_label);
