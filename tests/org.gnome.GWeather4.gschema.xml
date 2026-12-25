@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Stands in for libgweather's schema, so the temperature choice is there whether or not it is installed -->
+<schemalist>
+  <schema path="/org/gnome/GWeather4/" id="org.gnome.GWeather4">
+    <key name="temperature-unit" type="s">
+      <default>'default'</default>
+    </key>
+  </schema>
+</schemalist>
