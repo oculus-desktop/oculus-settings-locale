@@ -333,6 +333,55 @@ private void preview_leaves_the_locale_as_it_was () {
     assert_true (has_text (preview, new DateTime.now_local ().format ("%x")));
 }
 
+private class Fixture {
+    private unowned TestFunc body;
+    private bool ready = false;
+
+    public Fixture (TestFunc body) {
+        this.body = body;
+    }
+
+    public void set_up () {
+        localed.refuse = "";
+        localed.applied = "";
+        localed.keyboard = "";
+        ready = true;
+    }
+
+    public void run () {
+        body ();
+    }
+
+    // GLib also calls this when it frees a case that never ran
+    public void tear_down () {
+        if (!ready) {
+            return;
+        }
+        ready = false;
+        foreach (var window in Gtk.Window.list_toplevels ()) {
+            window.destroy ();
+        }
+        foreach (unowned var id in new string[] {
+            "org.gnome.system.locale", "org.gnome.desktop.input-sources", "org.gnome.GWeather4"
+        }) {
+            var settings = new Settings (id);
+            foreach (unowned var key in settings.settings_schema.list_keys ()) {
+                settings.reset (key);
+            }
+        }
+        // Back to what the stand-in starts with
+        reset_user ("en_GB", "");
+    }
+}
+
+private GenericArray<Fixture> fixtures;
+
+private void add (TestSuite suite, string name, TestFunc body) {
+    var fixture = new Fixture (body);
+    fixtures.add (fixture);
+    suite.add (new TestCase (name, fixture.set_up, (TestFixtureFunc) fixture.run, fixture.tear_down));
+}
+
 public static int main (string[] args) {
     if (!start_display_and_bus ()) {
         return 77;
@@ -353,15 +402,24 @@ public static int main (string[] args) {
         error ("%s", e.message);
     }
 
-    Test.add_func ("/manager/language", user_language_gets_its_codeset_back);
-    Test.add_func ("/manager/format", format_prefers_accounts_then_settings);
-    Test.add_func ("/manager/system", system_language_takes_the_keyboard_layouts_along);
-    Test.add_func ("/page/current", region_and_format_start_on_what_the_user_has);
-    Test.add_func ("/page/set-language", choosing_a_region_and_setting_it);
-    Test.add_func ("/page/system-language", system_language_reports_only_real_failures);
-    Test.add_func ("/page/temperature", temperature_choice_is_saved);
-    Test.add_func ("/list/current", language_list_marks_the_current_one);
-    Test.add_func ("/preview/restores-locale", preview_leaves_the_locale_as_it_was);
+    fixtures = new GenericArray<Fixture> ();
+    var manager_suite = new TestSuite ("manager");
+    add (manager_suite, "language", user_language_gets_its_codeset_back);
+    add (manager_suite, "format", format_prefers_accounts_then_settings);
+    add (manager_suite, "system", system_language_takes_the_keyboard_layouts_along);
+    TestSuite.get_root ().add_suite ((owned) manager_suite);
+    var page_suite = new TestSuite ("page");
+    add (page_suite, "current", region_and_format_start_on_what_the_user_has);
+    add (page_suite, "set-language", choosing_a_region_and_setting_it);
+    add (page_suite, "system-language", system_language_reports_only_real_failures);
+    add (page_suite, "temperature", temperature_choice_is_saved);
+    TestSuite.get_root ().add_suite ((owned) page_suite);
+    var list_suite = new TestSuite ("list");
+    add (list_suite, "current", language_list_marks_the_current_one);
+    TestSuite.get_root ().add_suite ((owned) list_suite);
+    var preview_suite = new TestSuite ("preview");
+    add (preview_suite, "restores-locale", preview_leaves_the_locale_as_it_was);
+    TestSuite.get_root ().add_suite ((owned) preview_suite);
     var result = Test.run ();
     test_bus.stop ();
     return result;
