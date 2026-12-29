@@ -14,7 +14,7 @@ libdir = prefix / get_option('libdir')
 
 adw_dep = dependency('libadwaita-1', version: '>=1.4')
 
-switchboard_dep = dependency('switchboard-3')
+switchboard_dep = dependency('orbylissettings')
 switchboard_plugsdir = switchboard_dep.get_variable('plugsdir', pkgconfig_define: ['libdir', libdir])
 pkgdatadir = switchboard_plugsdir / 'personal' / 'pantheon-locale'
 

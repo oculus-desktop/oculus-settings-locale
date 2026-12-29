@@ -104,7 +104,7 @@ namespace SwitchboardPlugLocale.Widgets {
                 hexpand = true
             };
             links_list.add_css_class ("boxed-list");
-            links_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
+            links_list.add_css_class ("rich-list");
             links_list.append (layout_link);
             links_list.append (datetime_link);
 
@@ -127,7 +127,7 @@ namespace SwitchboardPlugLocale.Widgets {
                 revealed = false
             };
             restart_infobar.add_child (new Gtk.Label (_("Some changes will not take effect until you log out")));
-            restart_infobar.add_css_class (Granite.STYLE_CLASS_FRAME);
+            restart_infobar.add_css_class ("frame");
             restart_infobar.add_css_class ("infobar-margin");
 
             var content_box = new Gtk.Box (VERTICAL, 0);

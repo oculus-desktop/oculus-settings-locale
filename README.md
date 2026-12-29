@@ -12,7 +12,7 @@ You'll need the following dependencies:
 * libgnome-desktop-4-dev
 * libgranite-7-dev
 * libpolkit-gobject-1-dev
-* libswitchboard-3-dev
+* liborbylissettings-dev
 * meson >= 0.58.0
 * valac
 

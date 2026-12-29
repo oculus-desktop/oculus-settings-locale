@@ -28,7 +28,7 @@ test('locale', executable(
         dependency('accountsservice'),
         dependency('gio-2.0'),
         dependency('gnome-desktop-4'),
-        dependency('granite-7'),
+        dependency('granite-9'),
         dependency('gtk4'),
         dependency('ibus-1.0'),
         adw_dep,

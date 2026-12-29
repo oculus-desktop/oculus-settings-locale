@@ -101,7 +101,7 @@ namespace SwitchboardPlugLocale.Widgets {
             }
 
             construct {
-                add_css_class (Granite.STYLE_CLASS_SIDEBAR);
+                add_css_class ("sidebar");
             }
         }
     }

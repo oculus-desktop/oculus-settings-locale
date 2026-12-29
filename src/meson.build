@@ -29,7 +29,7 @@ shared_module(
         dependency('glib-2.0', version: '>=2.74'),
         dependency('gnome-desktop-4'),
         dependency('gobject-2.0', version: '>=2.74'),
-        dependency('granite-7'),
+        dependency('granite-9'),
         dependency('gtk4'),
         dependency('ibus-1.0'),
         adw_dep,
